@@ -28,21 +28,23 @@ try {
 
 function telegram_user(array $config): ?array {
     $init = $_SERVER['HTTP_X_TELEGRAM_INIT_DATA'] ?? '';
-    if ($init === '' || empty($config['bot_token'])) return null;
+    if ($init === '') out(['error'=>'Диагностика: сервер не получил initData от приложения Telegram.'], 401);
+    if (empty($config['bot_token'])) out(['error'=>'Диагностика: в config.php не заполнен bot_token.'], 401);
     parse_str($init, $data);
     $hash = $data['hash'] ?? '';
-    if ($hash === '') return null;
+    if ($hash === '') out(['error'=>'Диагностика: в initData отсутствует hash.'], 401);
     unset($data['hash']);
     ksort($data);
     $parts = [];
     foreach ($data as $key=>$value) $parts[] = $key.'='.$value;
-    // Telegram Web App validation: secret_key = HMAC_SHA256("WebAppData", bot_token)
     $secret = hash_hmac('sha256', 'WebAppData', $config['bot_token'], true);
     $check = hash_hmac('sha256', implode("\n", $parts), $secret);
-    if (!hash_equals($check, $hash)) return null;
-    if (!isset($data['auth_date']) || abs(time()-(int)$data['auth_date']) > 86400) return null;
+    if (!hash_equals($check, $hash)) out(['error'=>'Диагностика: подпись initData не совпала. Проверьте токен именно этого бота и настройки Main App.'], 401);
+    if (!isset($data['auth_date'])) out(['error'=>'Диагностика: в initData отсутствует auth_date.'], 401);
+    if (abs(time()-(int)$data['auth_date']) > 86400) out(['error'=>'Диагностика: данные авторизации устарели. Закройте Mini App и откройте снова.'], 401);
     $user = json_decode($data['user'] ?? '{}', true);
-    return is_array($user) && isset($user['id']) ? $user : null;
+    if (!is_array($user) || !isset($user['id'])) out(['error'=>'Диагностика: Telegram не передал данные пользователя.'], 401);
+    return $user;
 }
 
 function require_user(array $config, PDO $pdo): array {
