@@ -1,0 +1,1 @@
+<?php require __DIR__.'/common.php'; out(['ok'=>true,'service'=>'autoradar-infinityfree','mode'=>'demo']);
