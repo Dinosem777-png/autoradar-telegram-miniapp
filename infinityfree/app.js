@@ -31,7 +31,11 @@ async function search(){
 }
 $("search").onclick=search;
 $("profile").onclick=async()=>{
-  if(!initData()){alert("Откройте AutoRadar через Telegram, чтобы войти в профиль.");return;}
+  if(!initData()){
+    const w=window.Telegram?.WebApp;
+    alert("Диагностика Telegram:\nWebApp SDK: "+(w?"загружен":"не загружен")+"\ninitData: "+(w?.initData ? "получены ("+w.initData.length+" символов)" : "пусто")+"\nПлатформа: "+(w?.platform||"не определена")+"\nВерсия: "+(w?.version||"не определена"));
+    return;
+  }
   try{const data=await api("api/me.php");const u=data.user||{};alert("Профиль подключён. "+(u.first_name||"Пользователь")+" · тариф: "+(data.plan||"free"));}
   catch(e){alert(e.message);}
 };
