@@ -23,7 +23,7 @@ async function telegramUser(request, env) {
   if (!hash) return null;
   params.delete("hash");
   const check = [...params.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
-  const secret = await hmac(new TextEncoder().encode("WebAppData"), env.BOT_TOKEN);
+  const secret = await hmac(new TextEncoder().encode(env.BOT_TOKEN), "WebAppData");
   const expected = hex(await hmac(secret, check));
   if (expected !== hash) return null;
   const authDate = Number(params.get("auth_date") || 0);
