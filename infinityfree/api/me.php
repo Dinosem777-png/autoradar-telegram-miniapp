@@ -1,1 +1,4 @@
-<?php require __DIR__.'/common.php'; $id=require_user($config); $s=$pdo->prepare('INSERT IGNORE INTO users (telegram_id) VALUES (?)');$s->execute([$id]);$s=$pdo->prepare('SELECT plan FROM users WHERE telegram_id=?');$s->execute([$id]);$u=$s->fetch();out(['telegram_user'=>$id,'plan'=>$u['plan']??'free','searches_left'=>5]);
+<?php
+require __DIR__ . '/common.php';
+$user = require_user($config, $pdo);
+out(['ok'=>true, 'user'=>$user, 'plan'=>'free']);
