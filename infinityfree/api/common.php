@@ -37,7 +37,7 @@ function telegram_user(array $config): ?array {
     ksort($data);
     $parts = [];
     foreach ($data as $key=>$value) $parts[] = $key.'='.$value;
-    $secret = hash_hmac('sha256', $config['bot_token'], 'WebAppData', true);
+    $secret = hash_hmac('sha256', 'WebAppData', $config['bot_token'], true);
     $check = hash_hmac('sha256', implode("\n", $parts), $secret);
     if (!hash_equals($check, $hash)) out(['error'=>'Диагностика: подпись initData не совпала. Проверьте токен именно этого бота и настройки Main App.'], 401);
     if (!isset($data['auth_date'])) out(['error'=>'Диагностика: в initData отсутствует auth_date.'], 401);
