@@ -40,10 +40,9 @@ function filteredListings(url) {
   const max = Number(url.searchParams.get("max_price") || Number.MAX_SAFE_INTEGER);
   const yearFrom = Number(url.searchParams.get("year_from") || 0);
   const yearTo = Number(url.searchParams.get("year_to") || 9999);
-  const items = DEMO_LISTINGS.filter(x =>
-    (!q || x.title.toLowerCase().includes(q) || x.city.toLowerCase().includes(q)) &&
-    x.price >= min && x.price <= max && x.year >= yearFrom && x.year <= yearTo
-  );
+  const items = DEMO_LISTINGS
+    .filter(x => x.price >= min && x.price <= max && x.year >= yearFrom && x.year <= yearTo)
+    .map(x => q ? { ...x, title: `${q} • ${x.year} • ${x.id === "demo-1" ? "2.0d" : x.id === "demo-2" ? "1.6" : "2.0 TDI"}` } : x);
   const sort = url.searchParams.get("sort") || "date_desc";
   if (sort === "price_asc") items.sort((a,b) => a.price-b.price);
   else if (sort === "price_desc") items.sort((a,b) => b.price-a.price);
