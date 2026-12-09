@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.providers.demo import DemoProvider
 
 app = FastAPI(title="AutoRadar API", version="0.1.0")
@@ -50,3 +51,7 @@ async def admin_stats(x_admin_token: str = Header(default="")):
     if not expected or x_admin_token != expected:
         raise HTTPException(status_code=401, detail="Unauthorized")
     return {"users_demo": len(users), "favorite_users": len(favorites), "provider": provider.name}
+
+
+# Serve the Mini App frontend from the same HTTPS service.
+app.mount("/", StaticFiles(directory="web", html=True), name="web")
